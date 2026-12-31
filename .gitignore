@@ -1,0 +1,14 @@
+# Generated build output
+build/
+
+# Local project/agent context
+AGENTS.md
+docs/project_instruction.md
+
+# macOS
+.DS_Store
+
+# Editor and local tooling
+.vscode/
+.idea/
+*.swp
