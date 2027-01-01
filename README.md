@@ -243,7 +243,6 @@ The main remaining phases are:
 - [ ] Stateful deterministic workload generation
 - [ ] Throughput, latency, allocation, and cache benchmarks
 
-Detailed tasks and current focus are tracked in [`ROADMAP.md`](ROADMAP.md).
 
 ## Performance work
 
