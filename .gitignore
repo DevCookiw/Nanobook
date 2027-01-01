@@ -2,8 +2,7 @@
 build/
 
 # Local project/agent context
-docs/project_instruction.md
-docs/Agent.md
+docs/
 
 # macOS
 .DS_Store
