@@ -31,8 +31,20 @@ std::optional<Order> ReferenceOrderBook::find_order(OrderId id) const {
     return *(found->second.iterator);
 }
 
-std::vector<Trade> ReferenceOrderBook::add_limit(Order incoming) {
-    std::vector<Trade> trades;
+CommandResult ReferenceOrderBook::add_limit(Order incoming) {
+    if (incoming.quantity == 0) {
+        return CommandResult{CommandStatus::InvalidQuantity, {}};
+    }
+
+    if (incoming.price <= 0) {
+        return CommandResult{CommandStatus::InvalidPrice, {}};
+    }
+
+    if (orders_.find(incoming.id) != orders_.end()) {
+        return CommandResult{CommandStatus::DuplicateOrderId, {}};
+    }
+
+    std::vector<Event> events;
 
     if (incoming.side == Side::Buy) {
         while (
@@ -45,11 +57,11 @@ std::vector<Trade> ReferenceOrderBook::add_limit(Order incoming) {
             Order& resting = queue.front();
 
             const Quantity traded_quantity = std::min(
-               incoming.quantity
-               ,resting.quantity
+                incoming.quantity,
+                resting.quantity
             );
 
-            trades.push_back(
+            events.push_back(
                 Trade{
                     resting.id,
                     incoming.id,
@@ -97,15 +109,15 @@ std::vector<Trade> ReferenceOrderBook::add_limit(Order incoming) {
             incoming.price <= bids_.begin()->first
         ){
             auto best_level = bids_.begin();
-             auto& queue = best_level->second;
-             Order& resting = queue.front();
+            auto& queue = best_level->second;
+            Order& resting = queue.front();
 
-         const Quantity traded_quantity = std::min(
+            const Quantity traded_quantity = std::min(
                 incoming.quantity,
                 resting.quantity
             );
 
-            trades.push_back(
+            events.push_back(
                 Trade{
                     resting.id,
                     incoming.id,
@@ -146,14 +158,21 @@ std::vector<Trade> ReferenceOrderBook::add_limit(Order incoming) {
         }
     }
 
-    return trades;
+    return CommandResult{
+        CommandStatus::Accepted,
+        events
+    };
 }
 
-bool ReferenceOrderBook::cancel(OrderId id) {
+
+CommandResult ReferenceOrderBook::cancel(OrderId id){
     auto found = orders_.find(id);
 
     if (found == orders_.end()) {
-        return false;
+        return CommandResult{
+            CommandStatus::UnknownOrderId,
+            {}
+        };
     }
 
     const OrderLocation location = found->second;
@@ -177,68 +196,77 @@ bool ReferenceOrderBook::cancel(OrderId id) {
     }
 
     orders_.erase(found);
-    return true;
+    return CommandResult{
+        CommandStatus::Accepted,
+        {}
+    };
 }
 
-std::optional<std::vector<Trade>>
-ReferenceOrderBook::modify(
+CommandResult ReferenceOrderBook::modify(
     OrderId id,
     Price new_price,
     Quantity new_quantity
 ) {
     auto found = orders_.find(id);
 
-    if (found == orders_.end()){
-        return std::nullopt;
+    if (found == orders_.end()) {
+        return CommandResult{CommandStatus::UnknownOrderId, {}};
     }
 
-    if (new_quantity == 0){
-        return std::nullopt;
+    if (new_quantity == 0) {
+        return CommandResult{CommandStatus::InvalidQuantity, {}};
     }
 
-    if (new_price <= 0){
-        return std::nullopt;
+    if (new_price <= 0) {
+        return CommandResult{CommandStatus::InvalidPrice, {}};
     }
 
     const Side saved_side = found->second.iterator->side;
+    CommandResult result = cancel(id);
 
-    const bool was_cancelled = cancel(id);
-
-    if (!was_cancelled) {
-        return std::nullopt;
+    if (result.status != CommandStatus::Accepted) {
+        return result;
     }
 
-    Order replacement{
+    const Order replacement{
         id,
         saved_side,
         new_price,
         new_quantity
     };
 
-    auto trades = add_limit(replacement);
-
-    std::optional<std::vector<Trade>> result{
-        trades
-    };
+    CommandResult replacement_result = add_limit(replacement);
+    result.status = replacement_result.status;
+    result.events.insert(
+        result.events.end(),
+        replacement_result.events.begin(),
+        replacement_result.events.end()
+    );
 
     return result;
 }
 
-std::optional<std::vector<Trade>>
-    ReferenceOrderBook::add_market(
+CommandResult
+ReferenceOrderBook::add_market(
         OrderId id,
         Side side,
         Quantity quantity
     ){
         if (quantity == 0) {
-            return std::nullopt;
+            return CommandResult{
+                CommandStatus::InvalidQuantity,
+                {}
+            };
         }
 
         if (orders_.find(id) != orders_.end()) {
-            return std::nullopt;
+            return CommandResult{
+                CommandStatus::DuplicateOrderId,
+                {}
+            };
         }
 
-        std::vector<Trade> trades;
+        std::vector<Event> events;
         Quantity remaining = quantity;
 
         if (side == Side::Buy) {
@@ -252,7 +280,7 @@ std::optional<std::vector<Trade>>
                     resting.quantity
                 );
 
-                trades.push_back(
+                events.push_back(
                     Trade{
                         resting.id,
                         id,
@@ -286,7 +314,7 @@ std::optional<std::vector<Trade>>
                     resting.quantity
                 );
 
-                trades.push_back(
+                events.push_back(
                     Trade{
                         resting.id,
                         id,
@@ -310,8 +338,9 @@ std::optional<std::vector<Trade>>
                 }
             }
         }
-        return std::optional<std::vector<Trade>>{
-            trades
+        return CommandResult{
+            CommandStatus::Accepted,
+            events
         };
     }
 }

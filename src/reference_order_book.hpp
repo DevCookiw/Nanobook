@@ -19,19 +19,19 @@ namespace nanobook{
             ReferenceOrderBook(ReferenceOrderBook&&) = delete;
             ReferenceOrderBook& operator=(ReferenceOrderBook&&) = delete;
 
-            std::vector<Trade> add_limit(Order incoming);
+            CommandResult add_limit(Order incoming);
             std::optional<Order> find_order(OrderId id) const;
             std::optional<Price> best_bid() const;
             std::optional<Price> best_ask() const;
-            [[nodiscard]] bool cancel(OrderId id);
+            [[nodiscard]] CommandResult cancel(OrderId id);
             [[nodiscard]]
-            std::optional<std::vector<Trade>> modify(
+            CommandResult modify(
                 OrderId id,
                 Price new_price,
                 Quantity new_quantity
             );
             [[nodiscard]]
-            std::optional<std::vector<Trade>> add_market(
+            CommandResult add_market(
                 OrderId id,
                 Side side,
                 Quantity quantity

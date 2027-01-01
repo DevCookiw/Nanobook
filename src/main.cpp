@@ -19,17 +19,20 @@ int main(){
         nanobook::Order{3, nanobook::Side::Buy, 102, 7}
     );
 
-    assert(trades.size() == 2);
+    assert(trades.status == nanobook::CommandStatus::Accepted);
+    assert(trades.events.size() == 2);
 
-    assert(trades[0].resting_order_id == 1);
-    assert(trades[0].incoming_order_id == 3);
-    assert(trades[0].price == 101);
-    assert(trades[0].quantity == 5);
+    const auto& first_trade = std::get<nanobook::Trade>(trades.events.at(0));
+    assert(first_trade.resting_order_id == 1);
+    assert(first_trade.incoming_order_id == 3);
+    assert(first_trade.price == 101);
+    assert(first_trade.quantity == 5);
 
-    assert(trades[1].resting_order_id == 2);
-    assert(trades[1].incoming_order_id == 3);
-    assert(trades[1].price == 101);
-    assert(trades[1].quantity == 2);
+    const auto& second_trade = std::get<nanobook::Trade>(trades.events.at(1));
+    assert(second_trade.resting_order_id == 2);
+    assert(second_trade.incoming_order_id == 3);
+    assert(second_trade.price == 101);
+    assert(second_trade.quantity == 2);
 
 
     assert(!matching_book.find_order(1).has_value());
