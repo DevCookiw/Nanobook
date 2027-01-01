@@ -2,8 +2,8 @@
 build/
 
 # Local project/agent context
-ROADMAP.md
 docs/project_instruction.md
+docs/Agent.md
 
 # macOS
 .DS_Store
