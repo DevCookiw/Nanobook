@@ -149,4 +149,79 @@ std::vector<Trade> ReferenceOrderBook::add_limit(Order incoming) {
     return trades;
 }
 
+bool ReferenceOrderBook::cancel(OrderId id) {
+    auto found = orders_.find(id);
+
+    if (found == orders_.end()) {
+        return false;
+    }
+
+    const OrderLocation location = found->second;
+
+    if (location.side == Side::Buy) {
+        auto level = bids_.find(location.price);
+
+        level->second.erase(location.iterator);
+
+        if (level->second.empty()) {
+            bids_.erase(level);
+        }
+    } else {
+        auto level = asks_.find(location.price);
+
+        level->second.erase(location.iterator);
+
+        if (level->second.empty()) {
+            asks_.erase(level);
+        }
+    }
+
+    orders_.erase(found);
+    return true;
+}
+
+std::optional<std::vector<Trade>>
+ReferenceOrderBook::modify(
+    OrderId id,
+    Price new_price,
+    Quantity new_quantity
+) {
+    auto found = orders_.find(id);
+
+    if (found == orders_.end()){
+        return std::nullopt;
+    }
+
+    if (new_quantity == 0){
+        return std::nullopt;
+    }
+
+    if (new_price <= 0){
+        return std::nullopt;
+    }
+
+    const Side saved_side = found->second.iterator->side;
+
+    const bool was_cancelled = cancel(id);
+
+    if (!was_cancelled) {
+        return std::nullopt;
+    }
+
+    Order replacement{
+        id,
+        saved_side,
+        new_price,
+        new_quantity
+    };
+
+    auto trades = add_limit(replacement);
+
+    std::optional<std::vector<Trade>> result{
+        trades
+    };
+
+    return result;
+}
+
 }

@@ -23,6 +23,13 @@ namespace nanobook{
             std::optional<Order> find_order(OrderId id) const;
             std::optional<Price> best_bid() const;
             std::optional<Price> best_ask() const;
+            [[nodiscard]] bool cancel(OrderId id);
+            [[nodiscard]]
+            std::optional<std::vector<Trade>> modify(
+                OrderId id,
+                Price new_price,
+                Quantity new_quantity
+            );
 
         private:
             using OrderQueue = std::list<Order>;
