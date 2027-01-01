@@ -4,7 +4,7 @@ NanoBook is a limit order book and matching engine that I am building in C++20.
 
 I started this project to move beyond competitive-programming-style C++ and learn how to build a larger systems project. The main things I want to understand are data structure design, ownership and object lifetimes, deterministic testing, memory allocation, cache behavior, and honest performance measurement.
 
-> **Status:** Work in progress. The reference engine currently supports basic limit-order matching. It is not a complete exchange or production trading system.
+> **Status:** Work in progress. The reference engine currently supports limit orders, cancellation, and cancel-and-reinsert modification. It is not a complete exchange or production trading system.
 
 ## Current behavior
 
@@ -18,8 +18,11 @@ The engine currently supports:
 - Trade records containing resting order ID, incoming order ID, price, and quantity
 - Lookup of active orders by ID
 - Best bid and best ask queries
+- Cancellation of active bid and ask orders by ID
+- Modification of price and quantity using cancel-and-reinsert semantics
+- Immediate matching when a modified order crosses the spread
 
-The current tests cover an incoming buy matching resting asks and an incoming sell matching resting bids. They check trade order, execution prices, quantities, and the remaining book state.
+The current tests cover matching, cancellation, and modification. They check trade order, execution prices, quantities, remaining book state, unknown cancellation, invalid modification, FIFO priority after cancellation, and priority loss after modification.
 
 ## Matching rules
 
@@ -30,6 +33,9 @@ NanoBook currently follows these rules:
 3. Orders at the same price execute in arrival order.
 4. A trade executes at the resting order's price.
 5. Any unfilled limit-order quantity remains in the book.
+6. Cancelling an active order removes its remaining quantity without producing a trade.
+7. Modification is implemented as cancel-and-reinsert, so the modified order loses its previous time priority.
+8. Invalid or unknown modifications leave the original book state unchanged.
 
 Prices and quantities are stored as integers. A `Price` represents ticks rather than a floating-point currency value.
 
@@ -45,7 +51,9 @@ This design makes the matching rules easier to reason about, but it uses node-ba
 
 ## Build and run
 
-The project currently uses a direct Clang command while the build and test structure is still being developed.
+The project currently uses direct Clang commands while the CMake build is still being developed.
+
+Build the current example program:
 
 ```sh
 mkdir -p build
@@ -57,22 +65,36 @@ clang++ -std=c++20 -Wall -Wextra -Wpedantic -g \
 ./build/nanobook
 ```
 
-Expected output:
+Build and run the dedicated cancellation and modification tests:
 
-```text
-All NanoBook tests passed
+```sh
+clang++ -std=c++20 -Wall -Wextra -Wpedantic -g -Isrc \
+    tests/reference_order_book_tests.cpp src/reference_order_book.cpp \
+    -o build/reference_order_book_tests
+
+./build/reference_order_book_tests
 ```
 
-This is a development build, not a benchmark build.
+Expected test output:
+
+```text
+All NanoBook cancellation and modification tests passed
+```
+
+These are development builds, not benchmark builds.
 
 ## Project structure
 
 ```text
 src/
-├── main.cpp                    Current assertion-based tests
+├── main.cpp                    Current example and basic matching checks
 ├── types.hpp                   Shared order and trade types
 ├── reference_order_book.hpp    Reference engine interface and storage
 └── reference_order_book.cpp    Reference engine implementation
+
+tests/
+└── reference_order_book_tests.cpp
+                                Cancellation and modification tests
 ```
 
 ## Roadmap
@@ -82,12 +104,12 @@ src/
 - [x] Test FIFO matching and partial fills at one price
 - [ ] Test matching across multiple price levels
 - [ ] Validate duplicate IDs, zero quantities, and invalid prices
-- [ ] Implement cancellation
-- [ ] Define and implement modification behavior
+- [x] Implement cancellation
+- [x] Define and implement cancel-and-reinsert modification
 - [ ] Implement market orders
 - [ ] Add book-update events
 - [ ] Add deterministic command replay
-- [ ] Move tests into a dedicated test target
+- [x] Create a dedicated reference-engine test file
 - [ ] Add a CMake build
 - [ ] Implement a fixed-capacity, preallocated engine
 - [ ] Differentially test both engines on identical command streams
