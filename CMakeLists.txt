@@ -70,6 +70,8 @@ target_link_libraries(nanobook PRIVATE nanobook_reference)
 add_executable(nanobook_replay tools/nanobook_replay.cpp)
 target_link_libraries(nanobook_replay PRIVATE nanobook_reference)
 
+add_subdirectory(benchmarks)
+
 include(CTest)
 
 if(BUILD_TESTING)

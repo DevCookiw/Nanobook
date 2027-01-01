@@ -1,0 +1,5 @@
+add_executable(generate_workload generate_workload.cpp)
+target_link_libraries(generate_workload PRIVATE nanobook_reference)
+
+add_executable(bench_reference bench_reference.cpp)
+target_link_libraries(bench_reference PRIVATE nanobook_reference)

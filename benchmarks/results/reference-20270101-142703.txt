@@ -1,0 +1,85 @@
+2aef0ed4d9699ef7f01722a10c06e691d0a6dcca
+ M CMakeLists.txt
+ M benchmarks/README.md
+?? benchmarks/CMakeLists.txt
+?? benchmarks/bench_reference.cpp
+?? benchmarks/benchmark-guide.md
+?? benchmarks/generate_workload.cpp
+?? benchmarks/nanobook-benchmarks.patch
+?? benchmarks/run.sh
+Darwin yosothas-macbook-pro.home 27.0.0 Darwin Kernel Version 27.0.0: Tue Aug 11 21:06:24 PDT 2026; root:xnu-13432.1.9~1/RELEASE_ARM64_T6030 arm64
+== depth 1000
+seed=42 warmup_commands=1000 measured=1000000
+limit=469570 cancel=420292 modify=60123 market=50015
+trades=98276 rejected=0
+peak_active_orders=1040 final_active_orders=1000 final_price_levels=320
+price_range=9713..10224
+compiler: Apple LLVM 21.0.0 (clang-2100.5.3.3)
+commands: 1000 warm-up + 1000000 measured, 7 runs
+timer overhead (ns), included in every latency sample:
+  timer   n=1000000   p50=0      p90=42     p99=42     p99.9=42     max=13584
+run 1: 10.59 M cmds/s, 3.40 allocs/cmd, 186.0 bytes/cmd
+run 2: 10.54 M cmds/s, 3.40 allocs/cmd, 186.0 bytes/cmd
+run 3: 10.85 M cmds/s, 3.40 allocs/cmd, 186.0 bytes/cmd
+run 4: 11.04 M cmds/s, 3.40 allocs/cmd, 186.0 bytes/cmd
+run 5: 11.04 M cmds/s, 3.40 allocs/cmd, 186.0 bytes/cmd
+run 6: 10.53 M cmds/s, 3.40 allocs/cmd, 186.0 bytes/cmd
+run 7: 11.07 M cmds/s, 3.40 allocs/cmd, 186.0 bytes/cmd
+throughput median: 10.85 M cmds/s (min 10.53, max 11.07)
+latency (ns), all runs pooled:
+  all     n=7000000   p50=83     p90=125    p99=250    p99.9=333    max=38666
+  limit   n=3286990   p50=83     p90=125    p99=167    p99.9=208    max=15417
+  market  n=350105    p50=125    p90=209    p99=375    p99.9=459    max=14458
+  cancel  n=2942044   p50=83     p90=84     p99=125    p99.9=167    max=38666
+  modify  n=420861    p50=167    p90=250    p99=292    p99.9=375    max=12334
+checksum: 19306224
+== depth 10000
+seed=42 warmup_commands=10000 measured=1000000
+limit=471641 cancel=418326 modify=60058 market=49975
+trades=102284 rejected=0
+peak_active_orders=10035 final_active_orders=9989 final_price_levels=393
+price_range=9728..10221
+compiler: Apple LLVM 21.0.0 (clang-2100.5.3.3)
+commands: 10000 warm-up + 1000000 measured, 7 runs
+timer overhead (ns), included in every latency sample:
+  timer   n=1000000   p50=0      p90=42     p99=42     p99.9=42     max=8250
+run 1: 8.80 M cmds/s, 3.36 allocs/cmd, 184.1 bytes/cmd
+run 2: 8.86 M cmds/s, 3.36 allocs/cmd, 184.1 bytes/cmd
+run 3: 8.74 M cmds/s, 3.36 allocs/cmd, 184.1 bytes/cmd
+run 4: 8.43 M cmds/s, 3.36 allocs/cmd, 184.1 bytes/cmd
+run 5: 8.44 M cmds/s, 3.36 allocs/cmd, 184.1 bytes/cmd
+run 6: 8.76 M cmds/s, 3.36 allocs/cmd, 184.1 bytes/cmd
+run 7: 8.90 M cmds/s, 3.36 allocs/cmd, 184.1 bytes/cmd
+throughput median: 8.76 M cmds/s (min 8.43, max 8.90)
+latency (ns), all runs pooled:
+  all     n=7000000   p50=84     p90=166    p99=291    p99.9=375    max=30750
+  limit   n=3301487   p50=84     p90=125    p99=167    p99.9=250    max=30750
+  market  n=349825    p50=125    p90=250    p99=416    p99.9=542    max=16917
+  cancel  n=2928282   p50=84     p90=125    p99=167    p99.9=209    max=13416
+  modify  n=420406    p50=209    p90=291    p99=334    p99.9=417    max=13750
+checksum: 19406608
+== depth 100000
+seed=42 warmup_commands=100000 measured=1000000
+limit=482814 cancel=407140 modify=60104 market=49942
+trades=124805 rejected=0
+peak_active_orders=100033 final_active_orders=99569 final_price_levels=439
+price_range=9759..10239
+compiler: Apple LLVM 21.0.0 (clang-2100.5.3.3)
+commands: 100000 warm-up + 1000000 measured, 7 runs
+timer overhead (ns), included in every latency sample:
+  timer   n=1000000   p50=0      p90=42     p99=42     p99.9=42     max=9333
+run 1: 7.22 M cmds/s, 3.38 allocs/cmd, 189.3 bytes/cmd
+run 2: 8.09 M cmds/s, 3.38 allocs/cmd, 189.3 bytes/cmd
+run 3: 8.05 M cmds/s, 3.38 allocs/cmd, 189.3 bytes/cmd
+run 4: 7.75 M cmds/s, 3.38 allocs/cmd, 189.3 bytes/cmd
+run 5: 8.07 M cmds/s, 3.38 allocs/cmd, 189.3 bytes/cmd
+run 6: 8.09 M cmds/s, 3.38 allocs/cmd, 189.3 bytes/cmd
+run 7: 8.06 M cmds/s, 3.38 allocs/cmd, 189.3 bytes/cmd
+throughput median: 8.06 M cmds/s (min 7.22, max 8.09)
+latency (ns), all runs pooled:
+  all     n=7000000   p50=125    p90=208    p99=333    p99.9=500    max=15958
+  limit   n=3379698   p50=125    p90=125    p99=209    p99.9=375    max=14167
+  market  n=349594    p50=125    p90=291    p99=458    p99.9=625    max=10333
+  cancel  n=2849980   p50=125    p90=167    p99=292    p99.9=458    max=15958
+  modify  n=420728    p50=250    p90=333    p99=458    p99.9=667    max=12167
+checksum: 19947696

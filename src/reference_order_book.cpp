@@ -1,6 +1,7 @@
 #include "nanobook/reference_order_book.hpp"
 
 #include <algorithm>
+#include <utility>
 
 namespace nanobook {
 
@@ -149,7 +150,7 @@ CommandResult ReferenceOrderBook::add_limit(Order incoming) {
         }
     }
 
-    return CommandResult{CommandStatus::Accepted, events};
+    return CommandResult{CommandStatus::Accepted, std::move(events)};
 }
 
 CommandResult ReferenceOrderBook::cancel(OrderId id) {
@@ -184,7 +185,7 @@ CommandResult ReferenceOrderBook::cancel(OrderId id) {
     }
 
     orders_.erase(found);
-    return CommandResult{CommandStatus::Accepted, events};
+    return CommandResult{CommandStatus::Accepted, std::move(events)};
 }
 
 CommandResult ReferenceOrderBook::modify(OrderId id, Price new_price, Quantity new_quantity) {
@@ -290,6 +291,6 @@ CommandResult ReferenceOrderBook::add_market(OrderId id, Side side, Quantity qua
             }
         }
     }
-    return CommandResult{CommandStatus::Accepted, events};
+    return CommandResult{CommandStatus::Accepted, std::move(events)};
 }
 } // namespace nanobook
