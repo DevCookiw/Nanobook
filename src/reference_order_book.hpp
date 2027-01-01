@@ -30,6 +30,13 @@ namespace nanobook{
                 Price new_price,
                 Quantity new_quantity
             );
+            [[nodiscard]]
+            std::optional<std::vector<Trade>> add_market(
+                OrderId id,
+                Side side,
+                Quantity quantity
+            );
+
 
         private:
             using OrderQueue = std::list<Order>;

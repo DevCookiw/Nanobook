@@ -224,4 +224,94 @@ ReferenceOrderBook::modify(
     return result;
 }
 
+std::optional<std::vector<Trade>>
+    ReferenceOrderBook::add_market(
+        OrderId id,
+        Side side,
+        Quantity quantity
+    ){
+        if (quantity == 0) {
+            return std::nullopt;
+        }
+
+        if (orders_.find(id) != orders_.end()) {
+            return std::nullopt;
+        }
+
+        std::vector<Trade> trades;
+        Quantity remaining = quantity;
+
+        if (side == Side::Buy) {
+            while (remaining > 0 && !asks_.empty()) {
+                auto best_level = asks_.begin();
+                auto& queue = best_level->second;
+                Order& resting = queue.front();
+
+                const Quantity traded_quantity = std::min(
+                    remaining,
+                    resting.quantity
+                );
+
+                trades.push_back(
+                    Trade{
+                        resting.id,
+                        id,
+                        resting.price,
+                        traded_quantity
+                    }
+                );
+
+                remaining -= traded_quantity;
+                resting.quantity -= traded_quantity;
+
+                if (resting.quantity == 0) {
+                    const OrderId resting_id = resting.id;
+
+                    orders_.erase(resting_id);
+                    queue.pop_front();
+
+                    if (queue.empty()) {
+                        asks_.erase(best_level);
+                    }
+                }
+            }
+        }else{
+            while (remaining > 0 && !bids_.empty()){
+                auto best_level = bids_.begin();
+                auto& queue = best_level->second;
+                Order& resting = queue.front();
+
+                const Quantity traded_quantity = std::min(
+                    remaining,
+                    resting.quantity
+                );
+
+                trades.push_back(
+                    Trade{
+                        resting.id,
+                        id,
+                        resting.price,
+                        traded_quantity
+                    }
+                );
+
+                remaining -= traded_quantity;
+                resting.quantity -= traded_quantity;
+
+                if (resting.quantity == 0) {
+                    const OrderId resting_id = resting.id;
+
+                    orders_.erase(resting_id);
+                    queue.pop_front();
+
+                    if (queue.empty()) {
+                        bids_.erase(best_level);
+                    }
+                }
+            }
+        }
+        return std::optional<std::vector<Trade>>{
+            trades
+        };
+    }
 }
