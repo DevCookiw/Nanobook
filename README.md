@@ -86,14 +86,26 @@ The CMake project builds:
 
 - `nanobook_reference`: reusable reference-engine static library.
 - `nanobook`: current example executable.
+- `nanobook_replay`: binary command-file writer/replay CLI.
 - `reference_order_book_tests`: matching and command-behavior tests.
 - `replay_tests`: replay, snapshot, and binary-codec tests.
+
+Create and replay a demo binary command file:
+
+```sh
+./build/cmake-debug/nanobook_replay \
+    --write-demo build/demo_commands.nbkc
+
+./build/cmake-debug/nanobook_replay \
+    build/demo_commands.nbkc
+```
 
 These are development and correctness builds, not benchmark builds.
 
 ## Project structure
 
 ```text
+.clang-format                    Shared C++ formatting rules
 CMakeLists.txt                   Build, test, and sanitizer configuration
 README.md                        Project overview and build instructions
 ROADMAP.md                       Live project checklist
@@ -103,15 +115,20 @@ include/nanobook/                Public C++ interface
 ├── commands.hpp                Replayable command records and variant
 ├── reference_order_book.hpp    Reference-engine interface
 ├── replay.hpp                  Replay interface
-└── command_codec.hpp           Binary-codec interface
+├── command_codec.hpp           Binary-codec interface
+└── command_file.hpp            Binary command-file I/O
 
 src/                             Library implementations
 ├── reference_order_book.cpp
 ├── replay.cpp
-└── command_codec.cpp
+├── command_codec.cpp
+└── command_file.cpp
 
 examples/
 └── basic_matching.cpp          Small matching-engine example
+
+tools/
+└── nanobook_replay.cpp         Binary command-file replay CLI
 
 tests/
 ├── reference_order_book_tests.cpp
@@ -126,7 +143,7 @@ benchmarks/
 - [x] Define basic order and trade types
 - [x] Implement limit-order matching on both sides
 - [x] Test FIFO matching and partial fills at one price
-- [ ] Test matching across multiple price levels
+- [x] Test matching across multiple price levels
 - [x] Validate duplicate IDs, zero quantities, and invalid prices
 - [x] Implement cancellation
 - [x] Define and implement cancel-and-reinsert modification

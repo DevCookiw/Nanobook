@@ -11,16 +11,9 @@ namespace {
 constexpr std::uint8_t magic[] = {'N', 'B', 'K', 'C'};
 constexpr std::uint16_t format_version = 1;
 
-enum class WireCommandType : std::uint8_t {
-    Limit = 1,
-    Market = 2,
-    Cancel = 3,
-    Modify = 4
-};
+enum class WireCommandType : std::uint8_t { Limit = 1, Market = 2, Cancel = 3, Modify = 4 };
 
-void append_u8(std::vector<std::uint8_t>& bytes, std::uint8_t value) {
-    bytes.push_back(value);
-}
+void append_u8(std::vector<std::uint8_t>& bytes, std::uint8_t value) { bytes.push_back(value); }
 
 void append_u16(std::vector<std::uint8_t>& bytes, std::uint16_t value) {
     for (unsigned shift = 0; shift < 16; shift += 8) {
@@ -80,10 +73,8 @@ struct CommandEncoder {
 };
 
 class Reader {
-public:
-    explicit Reader(std::span<const std::uint8_t> bytes)
-        : bytes_(bytes) {
-    }
+  public:
+    explicit Reader(std::span<const std::uint8_t> bytes) : bytes_(bytes) {}
 
     std::optional<std::uint8_t> read_u8() {
         if (remaining() < 1) {
@@ -108,13 +99,10 @@ public:
         return value;
     }
 
-    std::size_t remaining() const {
-        return bytes_.size() - position_;
-    }
+    std::size_t remaining() const { return bytes_.size() - position_; }
 
-private:
-    template <typename Unsigned>
-    std::optional<Unsigned> read_unsigned(std::size_t byte_count) {
+  private:
+    template <typename Unsigned> std::optional<Unsigned> read_unsigned(std::size_t byte_count) {
         if (remaining() < byte_count) {
             return std::nullopt;
         }
@@ -159,9 +147,7 @@ std::optional<Price> read_price(Reader& reader) {
 
 } // namespace
 
-std::vector<std::uint8_t> encode_commands(
-    std::span<const Command> commands
-) {
+std::vector<std::uint8_t> encode_commands(std::span<const Command> commands) {
     std::vector<std::uint8_t> bytes;
 
     for (const std::uint8_t value : magic) {
@@ -177,9 +163,7 @@ std::vector<std::uint8_t> encode_commands(
     return bytes;
 }
 
-std::optional<std::vector<Command>> decode_commands(
-    std::span<const std::uint8_t> bytes
-) {
+std::optional<std::vector<Command>> decode_commands(std::span<const std::uint8_t> bytes) {
     Reader reader(bytes);
 
     for (const std::uint8_t expected : magic) {

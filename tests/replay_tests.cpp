@@ -1,36 +1,27 @@
 #include "nanobook/command_codec.hpp"
+#include "nanobook/command_file.hpp"
 #include "nanobook/replay.hpp"
 
 #include <cassert>
 #include <cstdint>
+#include <filesystem>
 #include <iostream>
+#include <system_error>
 #include <vector>
 
 namespace {
 
 std::vector<nanobook::Command> make_commands() {
-    return {
-        nanobook::LimitCommand{
-            nanobook::Order{1, nanobook::Side::Sell, 101, 5}
-        },
-        nanobook::LimitCommand{
-            nanobook::Order{2, nanobook::Side::Sell, 101, 4}
-        },
-        nanobook::LimitCommand{
-            nanobook::Order{3, nanobook::Side::Buy, 102, 7}
-        },
-        nanobook::ModifyCommand{2, 102, 3},
-        nanobook::CancelCommand{2},
-        nanobook::MarketCommand{4, nanobook::Side::Buy, 1},
-        nanobook::CancelCommand{999},
-        nanobook::LimitCommand{
-            nanobook::Order{5, nanobook::Side::Buy, 100, 0}
-        },
-        nanobook::LimitCommand{
-            nanobook::Order{6, nanobook::Side::Buy, 99, 2}
-        },
-        nanobook::MarketCommand{7, nanobook::Side::Sell, 1}
-    };
+    return {nanobook::LimitCommand{nanobook::Order{1, nanobook::Side::Sell, 101, 5}},
+            nanobook::LimitCommand{nanobook::Order{2, nanobook::Side::Sell, 101, 4}},
+            nanobook::LimitCommand{nanobook::Order{3, nanobook::Side::Buy, 102, 7}},
+            nanobook::ModifyCommand{2, 102, 3},
+            nanobook::CancelCommand{2},
+            nanobook::MarketCommand{4, nanobook::Side::Buy, 1},
+            nanobook::CancelCommand{999},
+            nanobook::LimitCommand{nanobook::Order{5, nanobook::Side::Buy, 100, 0}},
+            nanobook::LimitCommand{nanobook::Order{6, nanobook::Side::Buy, 99, 2}},
+            nanobook::MarketCommand{7, nanobook::Side::Sell, 1}};
 }
 
 void test_replay_is_deterministic() {
@@ -56,12 +47,7 @@ void test_replay_is_deterministic() {
     const auto snapshot = first_book.snapshot();
     assert(snapshot.bids.size() == 1);
     assert(snapshot.asks.empty());
-    assert((snapshot.bids[0] == nanobook::Order{
-        6,
-        nanobook::Side::Buy,
-        99,
-        1
-    }));
+    assert((snapshot.bids[0] == nanobook::Order{6, nanobook::Side::Buy, 99, 1}));
 }
 
 void test_binary_round_trip() {
@@ -75,13 +61,29 @@ void test_binary_round_trip() {
     nanobook::ReferenceOrderBook original_book;
     nanobook::ReferenceOrderBook decoded_book;
 
-    const auto original_results =
-        nanobook::replay_commands(original_book, commands);
-    const auto decoded_results =
-        nanobook::replay_commands(decoded_book, decoded.value());
+    const auto original_results = nanobook::replay_commands(original_book, commands);
+    const auto decoded_results = nanobook::replay_commands(decoded_book, decoded.value());
 
     assert(original_results == decoded_results);
     assert(original_book.snapshot() == decoded_book.snapshot());
+}
+
+void test_binary_file_round_trip() {
+    const auto commands = make_commands();
+    const std::filesystem::path path =
+        std::filesystem::temp_directory_path() / "nanobook_commands_test.nbkc";
+
+    std::error_code error;
+    std::filesystem::remove(path, error);
+
+    assert(nanobook::write_command_file(path, commands));
+
+    const auto decoded = nanobook::read_command_file(path);
+    assert(decoded.has_value());
+    assert(decoded.value() == commands);
+
+    std::filesystem::remove(path, error);
+    assert(!nanobook::read_command_file(path).has_value());
 }
 
 void test_binary_decoder_rejects_invalid_input() {
@@ -117,6 +119,7 @@ void test_binary_decoder_rejects_invalid_input() {
 int main() {
     test_replay_is_deterministic();
     test_binary_round_trip();
+    test_binary_file_round_trip();
     test_binary_decoder_rejects_invalid_input();
 
     std::cout << "All NanoBook replay tests passed\n";

@@ -49,6 +49,7 @@ add_library(
         src/reference_order_book.cpp
         src/replay.cpp
         src/command_codec.cpp
+        src/command_file.cpp
 )
 
 target_include_directories(
@@ -65,6 +66,9 @@ target_link_libraries(
 
 add_executable(nanobook examples/basic_matching.cpp)
 target_link_libraries(nanobook PRIVATE nanobook_reference)
+
+add_executable(nanobook_replay tools/nanobook_replay.cpp)
+target_link_libraries(nanobook_replay PRIVATE nanobook_reference)
 
 include(CTest)
 

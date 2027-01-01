@@ -34,11 +34,6 @@ struct ModifyCommand {
     bool operator==(const ModifyCommand&) const = default;
 };
 
-using Command = std::variant<
-    LimitCommand,
-    MarketCommand,
-    CancelCommand,
-    ModifyCommand
->;
+using Command = std::variant<LimitCommand, MarketCommand, CancelCommand, ModifyCommand>;
 
 } // namespace nanobook
