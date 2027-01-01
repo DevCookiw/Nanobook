@@ -20,6 +20,8 @@ The engine currently supports:
 - Full and partial fills
 - Matching across the best available opposite price
 - Trade records containing resting order ID, incoming order ID, price, and quantity
+- Deterministic `Added`, `Reduced`, and `Removed` book-update events
+- Unified command statuses and ordered event results
 - Lookup of active orders by ID
 - Best bid and best ask queries
 - Cancellation of active bid and ask orders by ID
@@ -55,52 +57,68 @@ This design makes the matching rules easier to reason about, but it uses node-ba
 
 ## Build and run
 
-The project currently uses direct Clang commands while the CMake build is still being developed.
-
-Build the current example program:
+Configure a normal development build:
 
 ```sh
-mkdir -p build
-
-clang++ -std=c++20 -Wall -Wextra -Wpedantic -g \
-    src/main.cpp src/reference_order_book.cpp \
-    -o build/nanobook
-
-./build/nanobook
+cmake -S . -B build/cmake-debug -DCMAKE_BUILD_TYPE=Debug
+cmake --build build/cmake-debug --parallel
+ctest --test-dir build/cmake-debug --output-on-failure
 ```
 
-Build and run the dedicated reference-engine tests:
+Run the example program directly:
 
 ```sh
-clang++ -std=c++20 -Wall -Wextra -Wpedantic -g -Isrc \
-    tests/reference_order_book_tests.cpp src/reference_order_book.cpp \
-    -o build/reference_order_book_tests
-
-./build/reference_order_book_tests
+./build/cmake-debug/nanobook
 ```
 
-Expected test output:
+Configure and run AddressSanitizer plus UndefinedBehaviorSanitizer:
 
-```text
-All NanoBook reference-engine tests passed
+```sh
+cmake -S . -B build/cmake-sanitize \
+    -DCMAKE_BUILD_TYPE=Debug \
+    -DNANOBOOK_ENABLE_SANITIZERS=ON
+
+cmake --build build/cmake-sanitize --parallel
+ctest --test-dir build/cmake-sanitize --output-on-failure
 ```
 
-These are development builds, not benchmark builds.
+The CMake project builds:
+
+- `nanobook_reference`: reusable reference-engine static library.
+- `nanobook`: current example executable.
+- `reference_order_book_tests`: matching and command-behavior tests.
+- `replay_tests`: replay, snapshot, and binary-codec tests.
+
+These are development and correctness builds, not benchmark builds.
 
 ## Project structure
 
 ```text
+CMakeLists.txt                   Build, test, and sanitizer configuration
+README.md                        Project overview and build instructions
 ROADMAP.md                       Live project checklist
 
-src/
-├── main.cpp                    Current example and basic matching checks
-├── types.hpp                   Shared order and trade types
-├── reference_order_book.hpp    Reference engine interface and storage
-└── reference_order_book.cpp    Reference engine implementation
+include/nanobook/                Public C++ interface
+├── types.hpp                   Orders, events, results, and snapshots
+├── commands.hpp                Replayable command records and variant
+├── reference_order_book.hpp    Reference-engine interface
+├── replay.hpp                  Replay interface
+└── command_codec.hpp           Binary-codec interface
+
+src/                             Library implementations
+├── reference_order_book.cpp
+├── replay.cpp
+└── command_codec.cpp
+
+examples/
+└── basic_matching.cpp          Small matching-engine example
 
 tests/
-└── reference_order_book_tests.cpp
-                                Reference-engine behavior tests
+├── reference_order_book_tests.cpp
+└── replay_tests.cpp
+
+benchmarks/
+└── README.md                   Benchmark scope and measurement rules
 ```
 
 ## Roadmap
@@ -113,10 +131,10 @@ tests/
 - [x] Implement cancellation
 - [x] Define and implement cancel-and-reinsert modification
 - [x] Implement market orders
-- [ ] Add book-update events
-- [ ] Add deterministic command replay
+- [x] Add deterministic book-update events
+- [x] Add deterministic command replay and binary command codec
 - [x] Create a dedicated reference-engine test file
-- [ ] Add a CMake build
+- [x] Add CMake, CTest, and sanitizer builds
 - [ ] Implement a fixed-capacity, preallocated engine
 - [ ] Differentially test both engines on identical command streams
 - [ ] Verify allocations on the defined critical path

@@ -18,6 +18,8 @@ namespace nanobook{
         Side side;
         Price price;
         Quantity quantity;
+
+        bool operator==(const Order&) const = default;
     };
 
     struct Trade {
@@ -25,6 +27,8 @@ namespace nanobook{
         OrderId incoming_order_id;
         Price price;
         Quantity quantity;
+
+        bool operator==(const Trade&) const = default;
     };
 
     enum class BookUpdateType {
@@ -39,6 +43,8 @@ namespace nanobook{
         Side side;
         Price price;
         Quantity remaining_quantity;
+
+        bool operator==(const BookUpdate&) const = default;
     };
 
    using Event = std::variant<Trade, BookUpdate>;
@@ -54,5 +60,14 @@ namespace nanobook{
     struct CommandResult {
         CommandStatus status;
         std::vector<Event> events;
+
+        bool operator==(const CommandResult&) const = default;
+    };
+
+    struct BookSnapshot {
+        std::vector<Order> bids;
+        std::vector<Order> asks;
+
+        bool operator==(const BookSnapshot&) const = default;
     };
 }

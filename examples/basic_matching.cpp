@@ -1,7 +1,7 @@
-#include "types.hpp"
+#include "nanobook/reference_order_book.hpp"
+
 #include <cassert>
 #include <iostream>
-#include "reference_order_book.hpp"
 
 int main(){
 
@@ -20,7 +20,7 @@ int main(){
     );
 
     assert(trades.status == nanobook::CommandStatus::Accepted);
-    assert(trades.events.size() == 2);
+    assert(trades.events.size() == 4);
 
     const auto& first_trade = std::get<nanobook::Trade>(trades.events.at(0));
     assert(first_trade.resting_order_id == 1);
@@ -28,11 +28,23 @@ int main(){
     assert(first_trade.price == 101);
     assert(first_trade.quantity == 5);
 
-    const auto& second_trade = std::get<nanobook::Trade>(trades.events.at(1));
+    const auto& first_update =
+        std::get<nanobook::BookUpdate>(trades.events.at(1));
+    assert(first_update.type == nanobook::BookUpdateType::Removed);
+    assert(first_update.order_id == 1);
+    assert(first_update.remaining_quantity == 0);
+
+    const auto& second_trade = std::get<nanobook::Trade>(trades.events.at(2));
     assert(second_trade.resting_order_id == 2);
     assert(second_trade.incoming_order_id == 3);
     assert(second_trade.price == 101);
     assert(second_trade.quantity == 2);
+
+    const auto& second_update =
+        std::get<nanobook::BookUpdate>(trades.events.at(3));
+    assert(second_update.type == nanobook::BookUpdateType::Reduced);
+    assert(second_update.order_id == 2);
+    assert(second_update.remaining_quantity == 2);
 
 
     assert(!matching_book.find_order(1).has_value());

@@ -2,7 +2,6 @@
 build/
 
 # Local project/agent context
-AGENTS.md
 ROADMAP.md
 docs/project_instruction.md
 

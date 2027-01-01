@@ -1,5 +1,4 @@
-#include "reference_order_book.hpp"
-#include "types.hpp"
+#include "nanobook/reference_order_book.hpp"
 
 #include <algorithm>
 
@@ -19,6 +18,26 @@ std::optional<Price> ReferenceOrderBook::best_ask() const {
     }
 
     return asks_.begin()->first;
+}
+
+BookSnapshot ReferenceOrderBook::snapshot() const {
+    BookSnapshot result;
+
+    for (const auto& [price, queue] : bids_) {
+        (void)price;
+        for (const Order& order : queue) {
+            result.bids.push_back(order);
+        }
+    }
+
+    for (const auto& [price, queue] : asks_) {
+        (void)price;
+        for (const Order& order : queue) {
+            result.asks.push_back(order);
+        }
+    }
+
+    return result;
 }
 
 std::optional<Order> ReferenceOrderBook::find_order(OrderId id) const {
@@ -74,15 +93,29 @@ CommandResult ReferenceOrderBook::add_limit(Order incoming) {
             resting.quantity -= traded_quantity;
 
             if (resting.quantity == 0) {
+                events.push_back(BookUpdate{
+                    BookUpdateType::Removed,
+                    resting.id,
+                    resting.side,
+                    resting.price,
+                    0
+                });
+
                 const OrderId resting_id = resting.id;
-
                 orders_.erase(resting_id);
-
                 queue.pop_front();
 
                 if (queue.empty()) {
                     asks_.erase(best_level);
                 }
+            } else {
+                events.push_back(BookUpdate{
+                    BookUpdateType::Reduced,
+                    resting.id,
+                    resting.side,
+                    resting.price,
+                    resting.quantity
+                });
             }
         }
 
@@ -100,6 +133,14 @@ CommandResult ReferenceOrderBook::add_limit(Order incoming) {
                     order_iterator
                 }
             );
+
+            events.push_back(BookUpdate{
+                BookUpdateType::Added,
+                incoming.id,
+                incoming.side,
+                incoming.price,
+                incoming.quantity
+            });
         }
     } else {
 
@@ -130,17 +171,30 @@ CommandResult ReferenceOrderBook::add_limit(Order incoming) {
             resting.quantity -= traded_quantity;
 
             if (resting.quantity == 0) {
+                events.push_back(BookUpdate{
+                    BookUpdateType::Removed,
+                    resting.id,
+                    resting.side,
+                    resting.price,
+                    0
+                });
+
                 const OrderId resting_id = resting.id;
-
                 orders_.erase(resting_id);
-
                 queue.pop_front();
 
                 if (queue.empty()) {
-                     bids_.erase(best_level);
+                    bids_.erase(best_level);
                 }
+            } else {
+                events.push_back(BookUpdate{
+                    BookUpdateType::Reduced,
+                    resting.id,
+                    resting.side,
+                    resting.price,
+                    resting.quantity
+                });
             }
-
         }
         if (incoming.quantity > 0) {
             auto& queue = asks_[incoming.price];
@@ -155,6 +209,14 @@ CommandResult ReferenceOrderBook::add_limit(Order incoming) {
                     order_iterator
                 }
             );
+
+            events.push_back(BookUpdate{
+                BookUpdateType::Added,
+                incoming.id,
+                incoming.side,
+                incoming.price,
+                incoming.quantity
+            });
         }
     }
 
@@ -176,6 +238,16 @@ CommandResult ReferenceOrderBook::cancel(OrderId id){
     }
 
     const OrderLocation location = found->second;
+    const Order& order = *location.iterator;
+    std::vector<Event> events;
+
+    events.push_back(BookUpdate{
+        BookUpdateType::Removed,
+        order.id,
+        order.side,
+        order.price,
+        0
+    });
 
     if (location.side == Side::Buy) {
         auto level = bids_.find(location.price);
@@ -198,7 +270,7 @@ CommandResult ReferenceOrderBook::cancel(OrderId id){
     orders_.erase(found);
     return CommandResult{
         CommandStatus::Accepted,
-        {}
+        events
     };
 }
 
@@ -293,17 +365,32 @@ ReferenceOrderBook::add_market(
                 resting.quantity -= traded_quantity;
 
                 if (resting.quantity == 0) {
-                    const OrderId resting_id = resting.id;
+                    events.push_back(BookUpdate{
+                        BookUpdateType::Removed,
+                        resting.id,
+                        resting.side,
+                        resting.price,
+                        0
+                    });
 
+                    const OrderId resting_id = resting.id;
                     orders_.erase(resting_id);
                     queue.pop_front();
 
                     if (queue.empty()) {
                         asks_.erase(best_level);
                     }
+                } else {
+                    events.push_back(BookUpdate{
+                        BookUpdateType::Reduced,
+                        resting.id,
+                        resting.side,
+                        resting.price,
+                        resting.quantity
+                    });
                 }
             }
-        }else{
+        } else {
             while (remaining > 0 && !bids_.empty()){
                 auto best_level = bids_.begin();
                 auto& queue = best_level->second;
@@ -327,14 +414,29 @@ ReferenceOrderBook::add_market(
                 resting.quantity -= traded_quantity;
 
                 if (resting.quantity == 0) {
-                    const OrderId resting_id = resting.id;
+                    events.push_back(BookUpdate{
+                        BookUpdateType::Removed,
+                        resting.id,
+                        resting.side,
+                        resting.price,
+                        0
+                    });
 
+                    const OrderId resting_id = resting.id;
                     orders_.erase(resting_id);
                     queue.pop_front();
 
                     if (queue.empty()) {
                         bids_.erase(best_level);
                     }
+                } else {
+                    events.push_back(BookUpdate{
+                        BookUpdateType::Reduced,
+                        resting.id,
+                        resting.side,
+                        resting.price,
+                        resting.quantity
+                    });
                 }
             }
         }
