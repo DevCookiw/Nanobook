@@ -1,0 +1,77 @@
+a179e9f8e0e00c953ec4db026647f97be789904d
+Darwin yosothas-macbook-pro.home 27.0.0 Darwin Kernel Version 27.0.0: Tue Aug 11 21:06:24 PDT 2026; root:xnu-13432.1.9~1/RELEASE_ARM64_T6030 arm64
+== depth 1000
+seed=42 warmup_commands=1000 measured=10000000
+limit=4696506 cancel=4203850 modify=600228 market=499416
+trades=981844 rejected=0
+lowest_active_orders=962 peak_active_orders=1030 final_active_orders=1002 final_price_levels=316
+price_range=9777..10557
+compiler: Apple LLVM 21.0.0 (clang-2100.5.3.3)
+commands: 1000 warm-up + 10000000 measured, 7 runs
+timer overhead (ns), included in every latency sample:
+  timer   n=1000000   p50=0      p90=42     p99=42     p99.9=42     max=13333
+run 1: 12.54 M cmds/s, 2.34 allocs/cmd, 128.0 bytes/cmd
+run 2: 12.25 M cmds/s, 2.34 allocs/cmd, 128.0 bytes/cmd
+run 3: 12.46 M cmds/s, 2.34 allocs/cmd, 128.0 bytes/cmd
+run 4: 12.93 M cmds/s, 2.34 allocs/cmd, 128.0 bytes/cmd
+run 5: 12.39 M cmds/s, 2.34 allocs/cmd, 128.0 bytes/cmd
+run 6: 12.50 M cmds/s, 2.34 allocs/cmd, 128.0 bytes/cmd
+run 7: 12.76 M cmds/s, 2.34 allocs/cmd, 128.0 bytes/cmd
+throughput median: 12.50 M cmds/s (min 12.25, max 12.93)
+latency (ns), all runs pooled:
+  all     n=70000000  p50=83     p90=125    p99=208    p99.9=292    max=85083
+  limit   n=32875542  p50=42     p90=84     p99=125    p99.9=167    max=85083
+  market  n=3495912   p50=83     p90=208    p99=333    p99.9=417    max=35583
+  cancel  n=29426950  p50=83     p90=84     p99=125    p99.9=167    max=49666
+  modify  n=4201596   p50=166    p90=208    p99=250    p99.9=333    max=62584
+checksum: 193027040
+== depth 10000
+seed=42 warmup_commands=10000 measured=10000000
+limit=4732754 cancel=4167356 modify=600255 market=499635
+trades=1054167 rejected=0
+lowest_active_orders=9928 peak_active_orders=10030 final_active_orders=9998 final_price_levels=408
+price_range=9647..10487
+compiler: Apple LLVM 21.0.0 (clang-2100.5.3.3)
+commands: 10000 warm-up + 10000000 measured, 7 runs
+timer overhead (ns), included in every latency sample:
+  timer   n=1000000   p50=0      p90=42     p99=42     p99.9=42     max=12916
+run 1: 10.42 M cmds/s, 2.30 allocs/cmd, 126.4 bytes/cmd
+run 2: 10.14 M cmds/s, 2.30 allocs/cmd, 126.4 bytes/cmd
+run 3: 10.44 M cmds/s, 2.30 allocs/cmd, 126.4 bytes/cmd
+run 4: 10.45 M cmds/s, 2.30 allocs/cmd, 126.4 bytes/cmd
+run 5: 10.38 M cmds/s, 2.30 allocs/cmd, 126.4 bytes/cmd
+run 6: 10.29 M cmds/s, 2.30 allocs/cmd, 126.4 bytes/cmd
+run 7: 10.14 M cmds/s, 2.30 allocs/cmd, 126.4 bytes/cmd
+throughput median: 10.38 M cmds/s (min 10.14, max 10.45)
+latency (ns), all runs pooled:
+  all     n=70000000  p50=83     p90=125    p99=250    p99.9=333    max=44500
+  limit   n=33129278  p50=83     p90=125    p99=125    p99.9=209    max=44500
+  market  n=3497445   p50=84     p90=209    p99=375    p99.9=458    max=25792
+  cancel  n=29171492  p50=83     p90=125    p99=125    p99.9=208    max=34750
+  modify  n=4201785   p50=208    p90=250    p99=292    p99.9=375    max=12125
+checksum: 194801888
+== depth 100000
+seed=42 warmup_commands=100000 measured=10000000
+limit=4726692 cancel=4173347 modify=600538 market=499423
+trades=1041921 rejected=0
+lowest_active_orders=99956 peak_active_orders=100028 final_active_orders=100000 final_price_levels=424
+price_range=9725..10208
+compiler: Apple LLVM 21.0.0 (clang-2100.5.3.3)
+commands: 100000 warm-up + 10000000 measured, 7 runs
+timer overhead (ns), included in every latency sample:
+  timer   n=1000000   p50=0      p90=42     p99=42     p99.9=42     max=7875
+run 1: 9.54 M cmds/s, 2.30 allocs/cmd, 126.0 bytes/cmd
+run 2: 9.50 M cmds/s, 2.30 allocs/cmd, 126.0 bytes/cmd
+run 3: 9.50 M cmds/s, 2.30 allocs/cmd, 126.0 bytes/cmd
+run 4: 9.52 M cmds/s, 2.30 allocs/cmd, 126.0 bytes/cmd
+run 5: 9.56 M cmds/s, 2.30 allocs/cmd, 126.0 bytes/cmd
+run 6: 9.54 M cmds/s, 2.30 allocs/cmd, 126.0 bytes/cmd
+run 7: 9.52 M cmds/s, 2.30 allocs/cmd, 126.0 bytes/cmd
+throughput median: 9.52 M cmds/s (min 9.50, max 9.56)
+latency (ns), all runs pooled:
+  all     n=70000000  p50=83     p90=125    p99=250    p99.9=375    max=393084
+  limit   n=33086844  p50=83     p90=125    p99=166    p99.9=250    max=393084
+  market  n=3495961   p50=125    p90=250    p99=416    p99.9=500    max=35583
+  cancel  n=29213429  p50=84     p90=125    p99=167    p99.9=292    max=65792
+  modify  n=4203766   p50=208    p90=250    p99=333    p99.9=459    max=55250
+checksum: 194521536
